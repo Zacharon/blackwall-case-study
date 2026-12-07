@@ -1,6 +1,6 @@
 # Blackwall denial test matrix
 
-LOCAL DRAFT. Source repo is private. Full code available on request.
+Source repo is private. Full code available on request.
 
 Rule used: a cell says "recorded pass" only when the saved log in the repo shows that exact test name passing.
 A test file existing is not counted. Anything without a saved result is marked "not recorded".
