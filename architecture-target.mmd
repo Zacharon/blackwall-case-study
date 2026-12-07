@@ -1,0 +1,21 @@
+%% Copied verbatim from the private repo's docs/ARCHITECTURE.md (Mermaid block).
+%% This is the TARGET architecture. The delivered code is a local foundation:
+%% the node/guest/gateway zones are simulated or not connected. See README "Not yet done".
+flowchart TB
+  Buyers[Human / organization / agent] --> Z5[Z5 Commerce edge]
+  Z5 --> Z6[Z6 Principal / Authority / Quote]
+  Z6 --> Z7[Z7 Provider boundary]
+  Z7 --> PSP[External payment provider]
+  PSP --> Proof[Verified PaymentProof]
+  Proof --> Z8[Z8 Service entitlement]
+  Z8 --> Admission[Capacity AND independent security admission]
+  Admission --> Z0[Z0 Control / Cedar]
+  Z0 --> Z1[Z1 Node / lease / provider]
+  Z1 --> Z3[Z3 Untrusted guest]
+  Z3 --> Z2[Z2 Sole egress gateway]
+  Z2 --> Z0
+  Z2 --> Tool[Policy-approved tool]
+  Z1 --> Z4[Z4 Evidence / off-box signer / witness]
+  Z2 --> Z4
+  Z6 --> Z4
+  Z8 --> Z4

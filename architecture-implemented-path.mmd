@@ -1,0 +1,28 @@
+%% DRAWN for this case study (not copied). Source: src/app.js request hook and
+%% decide route, src/mcp.js guard and /mcp route, and outcomes asserted in
+%% test/authorization.test.js and test/mcp.test.js.
+%% It shows what the code does today. It does not claim the internal order of
+%% checks inside kernel.decide, which was not readable for this draft.
+flowchart LR
+  C["Client: bearer token or browser session"] --> H["Host and Origin allow-list"]
+  H --> B["Server looks up the bearer (or cookie session + CSRF)"]
+  B --> E{"Token known and not expired?"}
+  E -- no --> X1["401 AUTHENTICATION_REQUIRED"]
+  E -- yes --> I["Server freezes identity: principal + role"]
+  I --> R{"Route"}
+
+  R -- "POST /v1/runtimes/:id/decide" --> O{"Role is operator?"}
+  O -- no --> X2["403 OPERATOR_REQUIRED"]
+  O -- yes --> S["Strict schema: action, resource, labels only"]
+  S -- "extra field (principal, role, approval, ...)" --> X3["400 INVALID_INPUT"]
+  S --> D["kernel.decide(principal, runtimeId, action, labels, resource)"]
+  D --> Q["Observed outcomes (see TEST-MATRIX.md):<br/>NOT_FOUND for a foreign runtime<br/>RESOURCE_NOT_GRANTED, CEDAR_DEFAULT_DENY<br/>AUTHORIZATION_UNAVAILABLE, EVIDENCE_UNAVAILABLE<br/>INVALID_AUTHORIZATION_REQUEST<br/>or allow with a signed local receipt"]
+
+  R -- "POST /mcp" --> M1["Revalidate bearer again"]
+  M1 --> M2["kernel.authorizeMcp(principal, role, method, target)"]
+  M2 --> M3["Signed MCP_REQUEST_AUTHORIZATION event"]
+  M3 --> M4{"Allowed?"}
+  M4 -- no --> X4["403 or 503 with evidence event id"]
+  M4 -- yes --> M5["Per-request MCP server bound to the real identity"]
+  M5 --> M6["Tool guard: revalidate + authorizeMcp again"]
+  M6 --> M7["Tool runs, signed MCP_TOOL_COMPLETED event"]
